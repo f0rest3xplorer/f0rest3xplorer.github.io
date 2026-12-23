@@ -17,7 +17,7 @@ for (const p of posts.slice(0, home.recentCount)) {
         <p class="recent-head">{home.recentLabel}</p>
         <div class="tree">{groups.map((g, gi) => <>
           <button class="entry cat" data-cmd={`ls ${g.dir}`}>{gi === groups.length - 1 ? '└── ' : '├── '}{g.dir}/</button>
-          {g.posts.map((p, i) => <button class="entry" data-cmd={`open ${p.id}`}>{gi === groups.length - 1 ? '    ' : <span class="rail">│   </span>}{i === g.posts.length - 1 ? '└── ' : '├── '}{p.id.slice(g.dir.length + 1) + ' '}{g.dir === 'htb' && p.tags?.length > 0 && <span class="dim">({p.tags.join(', ')})</span>}</button>)}
+          {g.posts.map((p, i) => <button class="entry" data-cmd={`open ${p.id}`}>{gi === groups.length - 1 ? '    ' : <span class="rail">│   </span>}{i === g.posts.length - 1 ? '└── ' : '├── '}{p.title + ' '}{g.dir === 'htb' && p.tags?.length > 0 && <span class="dim">({p.tags.join(', ')})</span>}</button>)}
         </>)}</div>
         <p>{home.hint}</p>
         <noscript>{posts.map(p => <p><a href={p.url}>{p.id}</a></p>)}</noscript>

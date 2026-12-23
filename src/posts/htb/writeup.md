@@ -1,6 +1,7 @@
 ---
 title: "Writeup"
 date: 2023-03-05
+tags: [easy, linux]
 ---
 
 ![writeup.card](./img/writeup/Writeup.png)
@@ -18,7 +19,7 @@ date: 2023-03-05
 ## Enumeration
 
 Let's start off with a quick nmap scan.
-
+<-- tool: nmap -->
 ```sh
 ┌──(dimondsec㉿hackbook)-[~/Documents/HTB/writeup]
 └─$ nmap 10.10.10.138                

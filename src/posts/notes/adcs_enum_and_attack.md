@@ -1,5 +1,5 @@
 ---
-title: "Linux enumeration notes"
+title: "ADCS Enumeration and Attacks"
 date: 2026-12-21
 ---
 

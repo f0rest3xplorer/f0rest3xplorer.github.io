@@ -232,7 +232,7 @@ const data = JSON.stringify({ posts, dirs, base, art: home.art, frames: home.fra
           file.type = 'button'; file.className = 'entry'; file.dataset.cmd = `open ${p.id}`;
           const rail = document.createElement('span');
           rail.className = 'rail'; rail.textContent = lastDir ? '    ' : '│   ';
-          file.append(rail, `${i === files.length - 1 ? '└── ' : '├── '}${p.id.slice(dir.length + 1)} `);
+          file.append(rail, `${i === files.length - 1 ? '└── ' : '├── '}${p.title} `);
           const tags = document.createElement('span');
           tags.className = 'dim'; tags.textContent = dir === 'htb' && p.tags.length ? `(${p.tags.join(', ')})` : '';
           file.append(tags); tree.append(file);

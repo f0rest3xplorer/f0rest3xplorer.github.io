@@ -1,6 +1,7 @@
 ---
 title: "Sau"
 date: 2024-02-14
+tags: [easy, linux]
 ---
 
 ![Sau HTB machine card](./img/sau/sau.png)

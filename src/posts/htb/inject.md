@@ -1,6 +1,7 @@
 ---
 title: "Inject"
 date: 2023-03-11
+tags: [easy, linux]
 ---
 
 ![inject.card](./img/inject/Inject.png)
@@ -14,7 +15,7 @@ date: 2023-03-11
 ## Enumeration
 
 ### nmap
-
+<!-- tool: nmap -->
 ```
 ┌──(dimondsec㉿hackbook)-[~/Documents/HTB/inject]
 └─$ nmap 10.129.35.51                              

@@ -1,6 +1,7 @@
 ---
 title: "MetaTwo"
 date: 2023-03-08
+tags: [easy, linux]
 ---
 
 ![metatwo.card](./img/metatwo/MetaTwo.png)

@@ -1,6 +1,7 @@
 ---
 title: "Nibbles"
 date: 2026-02-24
+tags: [easy, linux]
 ---
 
 ![nibbles_card.webp](./img/nibbles/nibbles_card.webp)

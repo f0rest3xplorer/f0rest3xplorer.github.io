@@ -1,6 +1,7 @@
 ---
 title: "LockTalk"
 date: 2024-03-12
+tags: [medium, web]
 ---
 
 > LockTalk is a medium web challenge that was part of the HTB 2024 CyberApocalypse CTF. 
