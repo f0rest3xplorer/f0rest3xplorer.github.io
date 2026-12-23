@@ -309,9 +309,9 @@ const data = JSON.stringify({ posts, dirs, base, art: home.art, frames: home.fra
       }
     };
     document.addEventListener('click', e => {
-      const b = e.target.closest('[data-cmd]');
-      if (b) run(b.dataset.cmd);
-    });
+  const b = e.target.closest('[data-cmd]');
+  if (b) b.dataset.cmd.split('&&').forEach(c => run(c.trim()));
+});
     document.addEventListener('keydown', e => {
       if (!e.altKey) return;
       const act = { KeyH: () => input.focus(), KeyL: () => !view.hidden && reader.focus(),
