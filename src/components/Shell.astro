@@ -251,7 +251,7 @@ const data = JSON.stringify({ posts, dirs, base, art: home.art, frames: home.fra
           rail.className = 'rail'; rail.textContent = lastDir ? '    ' : '│   ';
           file.append(rail, `${i === files.length - 1 ? '└── ' : '├── '}${p.title} `);
           const tags = document.createElement('span');
-          tags.className = 'dim'; tags.textContent = dir === 'htb' && p.tags.length ? `(${p.tags.join(', ')})` : '';
+          tags.className = 'dim'; tags.textContent = dir === 'htb-writeups' && p.tags.length ? `(${p.tags.join(', ')})` : '';
           file.append(tags); tree.append(file);
         });
       });
