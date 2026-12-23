@@ -31,13 +31,13 @@ const data = JSON.stringify({ posts, dirs, base, art: home.art, frames: home.fra
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#1e2030">
   <title>{title}</title>
-  <link href="[https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;700&display=swap](https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;700&display=swap)" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 </head>
 <body>
   <header><span>{home.user}@{home.host}</span><button id="pill" type="button">Search posts <kbd>ctrl k</kbd></button><span class="keys">alt+h/l focus, alt+f fullscreen, alt+q close</span></header>
   <main>
     <section id="term" class="win" aria-label="Terminal">
-      <Home posts="{posts}"/>
+      <Home posts={posts} />
       <nav>{[['help', 'help'], ...dirs.map(d => [d, `cd ${d} && tree`]), ['clear', 'clear']].map(([label, cmd]) => <button type="button" data-cmd={cmd}>{label}</button>)}</nav>
       <form id="form"><label for="in">~ $</label><input id="in" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"></form>
     </section>
@@ -100,7 +100,7 @@ const data = JSON.stringify({ posts, dirs, base, art: home.art, frames: home.fra
       try {
         await (document.fonts?.ready ?? Promise.resolve());
         await new Promise(r => requestAnimationFrame(r));
-        const url = '[https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.esm.min.mjs](https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.esm.min.mjs)';
+        const url = 'https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.esm.min.mjs';
         const { default: mermaid } = await import(/* @vite-ignore */ url);
         mermaid.initialize({ startOnLoad: false, theme: 'base', themeVariables: {
           background: '#24273a', primaryColor: '#363a4f', primaryTextColor: '#cad3f5', primaryBorderColor: '#c6a0f6',
