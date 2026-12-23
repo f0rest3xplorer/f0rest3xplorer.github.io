@@ -3,7 +3,7 @@ title: "Sau"
 date: 2024-02-14
 ---
 
-![Sau HTB machine card](./img/sau/Sau.png)
+![Sau HTB machine card](./img/sau/sau.png)
 
 > Sau is an easy Linux machine from Hack the Box. Here is the tldr;
 >
