@@ -83,7 +83,9 @@ const data = JSON.stringify({ posts, dirs, base, art: home.art, frames: home.fra
         return box;
       });
       try {
-        const url = 'https://cdn.jsdelivr.net/npm/mermaid@13.0.0/dist/mermaid.esm.min.mjs';
+        await (document.fonts?.ready ?? Promise.resolve());
+        await new Promise(r => requestAnimationFrame(r));
+        const url = 'https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.esm.min.mjs';
         const { default: mermaid } = await import(/* @vite-ignore */ url);
         mermaid.initialize({ startOnLoad: false, theme: 'base', themeVariables: {
           background: '#24273a', primaryColor: '#363a4f', primaryTextColor: '#cad3f5', primaryBorderColor: '#c6a0f6',
@@ -172,8 +174,9 @@ const data = JSON.stringify({ posts, dirs, base, art: home.art, frames: home.fra
           if (!res.ok) throw 0;
           const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
           reader.innerHTML = doc.getElementById('reader').innerHTML;
-          document.title = doc.title; addExtras();
+          document.title = doc.title;
           view.hidden = false; reader.scrollTop = 0; reader.focus();
+          addExtras();
         } catch { return print(`Could not load ${url}. Check your connection and try again.`); }
       }
       if (push) history.pushState(null, '', url);
