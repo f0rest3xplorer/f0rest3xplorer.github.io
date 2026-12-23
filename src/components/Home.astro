@@ -1,0 +1,34 @@
+---
+import home from '../home.js';
+const { posts } = Astro.props;
+const groups = [];
+for (const p of posts.slice(0, home.recentCount)) {
+  const dir = p.id.split('/')[0];
+  let g = groups.find(x => x.dir === dir);
+  if (!g) groups.push(g = { dir, posts: [] });
+  g.posts.push(p);
+}
+---
+<div id="out" aria-live="polite">
+        <pre id="art" class="art" aria-hidden="true">{home.art}</pre>
+        <h1>{home.host}</h1>
+        <p>{home.bio}</p>
+        <dl>{Object.entries(home.links).map(([k, v]) => <><dt>{k}</dt><dd><a href={v}>{v.replace('https://', '')}</a></dd></>)}</dl>
+        <p class="recent-head">{home.recentLabel}</p>
+        <div class="tree">{groups.map((g, gi) => <>
+          <button class="entry cat" data-cmd={`ls ${g.dir}`}>{gi === groups.length - 1 ? '└── ' : '├── '}{g.dir}/</button>
+          {g.posts.map((p, i) => <button class="entry" data-cmd={`open ${p.id}`}>{gi === groups.length - 1 ? '    ' : '│   '}{i === g.posts.length - 1 ? '└── ' : '├── '}{p.id.slice(g.dir.length + 1)} <span class="dim">{p.date}</span></button>)}
+        </>)}</div>
+        <p>{home.hint}</p>
+        <noscript>{posts.map(p => <p><a href={p.url}>{p.id}</a></p>)}</noscript>
+      </div>
+
+<style is:global>
+  .tree { line-height:1.32; }
+  .tree .entry { padding:0; white-space:pre-wrap; }
+  .tree .cat { color:var(--teal); }
+  .art { color:var(--mauve); line-height:1.2; margin-bottom:.6rem; }
+  .recent-head { color:var(--teal); }
+  .dim { color:var(--dim); }
+  dl { display:grid; grid-template-columns:auto 1fr; gap:0 1rem; margin:1em 0; overflow-wrap:anywhere; }
+</style>

@@ -1,0 +1,1 @@
+{"name":"term-site","type":"module","private":true,"scripts":{"dev":"astro dev","build":"astro build","preview":"astro preview"},"dependencies":{"astro":"^5.15.9"},"engines":{"node":">=22.23.4"}}
