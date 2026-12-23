@@ -1,13 +1,26 @@
 ---
-import { getCollection } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 import home from '../home.js';
 import Home from './Home.astro';
 import tools from '../tools.js';
 const { title = home.user, open = false } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const posts = (await getCollection('posts', p => !p.data.draft))
-  .sort((a, b) => b.data.date - a.data.date)
-  .map(p => ({ id: p.id, title: p.data.title, date: p.data.date.toISOString().slice(0, 10), url: `${base}${p.id}/` }));
+const entries = (await getCollection('posts', p => !p.data.draft))
+  .sort((a, b) => b.data.date - a.data.date);
+const posts = await Promise.all(entries.map(async p => {
+  const { headings } = await render(p);
+  const toolRefs = [];
+  let n = -1, fence = null;
+  for (const line of (p.body ?? '').split('\n')) {
+    const f = line.match(/^\s*(```|~~~)/)?.[1];
+    if (f) { fence = !fence ? f : f === fence ? null : fence; continue; }
+    if (fence) continue;
+    if (/^#{1,6}\s/.test(line)) n++;
+    const name = line.match(/<!--\s*tool:\s*([\w.+-]+)\s*-->/)?.[1];
+    if (name) toolRefs.push({ name: name.toLowerCase(), hash: headings[n]?.slug ?? '', section: headings[n]?.text ?? '' });
+  }
+  return { id: p.id, title: p.data.title, tags: p.data.tags ?? [], toolRefs, date: p.data.date.toISOString().slice(0, 10), url: `${base}${p.id}/` };
+}));
 const dirs = [...new Set(posts.map(p => p.id.split('/')[0]))];
 const data = JSON.stringify({ posts, dirs, base, art: home.art, frames: home.frames, tools, user: home.user, host: home.host, links: home.links }).replace(/</g, '\\u003c');
 ---
@@ -217,10 +230,12 @@ const data = JSON.stringify({ posts, dirs, base, art: home.art, frames: home.fra
         files.forEach((p, i) => {
           const file = document.createElement('button');
           file.type = 'button'; file.className = 'entry'; file.dataset.cmd = `open ${p.id}`;
-          file.append(`${lastDir ? '    ' : '│   '}${i === files.length - 1 ? '└── ' : '├── '}${p.id.slice(dir.length + 1)} `);
-          const date = document.createElement('span');
-          date.className = 'dim'; date.textContent = p.date;
-          file.append(date); tree.append(file);
+          const rail = document.createElement('span');
+          rail.className = 'rail'; rail.textContent = lastDir ? '    ' : '│   ';
+          file.append(rail, `${i === files.length - 1 ? '└── ' : '├── '}${p.id.slice(dir.length + 1)} `);
+          const tags = document.createElement('span');
+          tags.className = 'dim'; tags.textContent = dir === 'htb' && p.tags.length ? `(${p.tags.join(', ')})` : '';
+          file.append(tags); tree.append(file);
         });
       });
       return tree;
@@ -230,7 +245,7 @@ const data = JSON.stringify({ posts, dirs, base, art: home.art, frames: home.fra
       const arg = rest.find(a => !a.startsWith('-')) ?? '';
       if (!cmd) return;
       print(`${host} ${promptText()} ${line}`);
-      if (cmd === 'help') print('ls [dir]      list folders or posts\ncd <dir>      change folder (cd or cd .. to go back)\nopen <post>   read a post (also: cat)\nclose         close the post window\nlatest [n]    newest posts\nrandom        open a random post\ngrep <words>  search posts\ntree [dir]    show everything\ntools         list tool cheat sheets\nman <tool>    how to use a tool\nlinks         my links\nwhoami        about me\nhistory       commands you have run\nneofetch      system info\nclear         clear the screen');
+      if (cmd === 'help') print('ls [dir]      list folders or posts\ncd <dir>      change folder (cd or cd .. to go back)\nopen <post>   read a post (also: cat)\nclose         close the post window\nlatest [n]    newest posts\nrandom        open a random post\ngrep <words>  search posts\ntree [dir]    show everything\ntag [name]    list tags or tagged posts\ntools         list tool cheat sheets\nman <tool>    how to use a tool\nlinks         my links\nwhoami        about me\nhistory       commands you have run\nneofetch      system info\nclear         clear the screen');
       else if (cmd === 'ls') {
         const dir = arg ? dirOf(arg) : cwd;
         if (dir === '') dirs.forEach(d => print(`${d}/`, `ls ${d}`));
@@ -247,6 +262,16 @@ const data = JSON.stringify({ posts, dirs, base, art: home.art, frames: home.fra
       } else if (cmd === 'open' || cmd === 'cat') {
         const p = arg ? find(arg) : null;
         p ? show(p.url) : print(arg ? `${cmd}: ${arg}: no such post. Try ls.` : `Usage: ${cmd} <post>`);
+      } else if (cmd === 'read') {
+        const p = find(arg);
+        if (p) show(p.url).then(() => document.getElementById(rest[1])?.scrollIntoView());
+      } else if (cmd === 'tag') {
+        if (!arg) print([...new Set(posts.flatMap(p => p.tags))].sort().join('  ') || 'No tags yet.');
+        else {
+          const found = posts.filter(p => p.tags.some(t => t.toLowerCase() === arg.toLowerCase()));
+          if (!found.length) print(`No posts tagged ${arg}.`);
+          found.forEach(p => print(`${p.date}  ${p.title}`, `open ${p.id}`));
+        }
       } else if (cmd === 'latest') posts.slice(0, Math.max(1, parseInt(arg) || 5)).forEach(p => print(`${p.date}  ${p.title}`, `open ${p.id}`));
       else if (cmd === 'random') { const p = posts[Math.floor(Math.random() * posts.length)]; p ? show(p.url) : print('No posts yet.'); }
       else if (cmd === 'history') history_.length ? history_.forEach((h, i) => print(`${String(i + 1).padStart(3)}  ${h}`)) : print('No commands yet.');
@@ -291,6 +316,14 @@ const data = JSON.stringify({ posts, dirs, base, art: home.art, frames: home.fra
         else {
           const t = tools[name];
           print([`${name}: ${t.desc}`, t.notes, 'Examples:', ...t.examples.map(([c, n]) => `  $ ${c}\n      ${n}`)].filter(Boolean).join('\n'));
+          const seen = new Set();
+          print(`See posts that use ${name}:\n`)
+          posts.forEach(p => p.toolRefs.filter(r => r.name === name).forEach(r => {
+            const link = `read ${p.id} ${r.hash}`;
+            if (seen.has(link)) return;
+            seen.add(link);
+            print(`→ ${p.title}${r.section ? ' › ' + r.section : ''}`, link);
+          }));
         }
       }
       else print(`${cmd}: command not found. Type help.`);
@@ -304,14 +337,14 @@ const data = JSON.stringify({ posts, dirs, base, art: home.art, frames: home.fra
         input.value = history_[at] ?? '';
       } else if (e.key === 'Tab' && input.value && !e.shiftKey) {
         const parts = input.value.split(' '), last = parts.pop();
-        const hit = [...dirs, ...posts.map(p => p.id), ...posts.map(p => p.id.split('/').pop()), 'help', 'ls', 'cd', 'cat', 'tree', 'latest', 'random', 'history', 'links', 'neofetch', 'grep', 'man', 'tools', ...Object.keys(tools), 'open', 'close', 'whoami', 'clear'].find(x => x.startsWith(last));
+        const hit = [...dirs, ...posts.map(p => p.id), ...posts.map(p => p.id.split('/').pop()), 'help', 'ls', 'cd', 'cat', 'tree', 'tag', 'latest', 'random', 'history', 'links', 'neofetch', 'grep', 'man', 'tools', ...Object.keys(tools), 'open', 'close', 'whoami', 'clear'].find(x => x.startsWith(last));
         if (hit && hit !== last) { e.preventDefault(); input.value = [...parts, hit].join(' '); }
       }
     };
     document.addEventListener('click', e => {
-  const b = e.target.closest('[data-cmd]');
-  if (b) b.dataset.cmd.split('&&').forEach(c => run(c.trim()));
-});
+      const b = e.target.closest('[data-cmd]');
+      if (b) b.dataset.cmd.split('&&').forEach(c => run(c.trim()));
+    });
     document.addEventListener('keydown', e => {
       if (!e.altKey) return;
       const act = { KeyH: () => input.focus(), KeyL: () => !view.hidden && reader.focus(),

@@ -17,7 +17,7 @@ for (const p of posts.slice(0, home.recentCount)) {
         <p class="recent-head">{home.recentLabel}</p>
         <div class="tree">{groups.map((g, gi) => <>
           <button class="entry cat" data-cmd={`ls ${g.dir}`}>{gi === groups.length - 1 ? '└── ' : '├── '}{g.dir}/</button>
-          {g.posts.map((p, i) => <button class="entry" data-cmd={`open ${p.id}`}>{gi === groups.length - 1 ? '    ' : '│   '}{i === g.posts.length - 1 ? '└── ' : '├── '}{p.id.slice(g.dir.length + 1)} <span class="dim">{p.date}</span></button>)}
+          {g.posts.map((p, i) => <button class="entry" data-cmd={`open ${p.id}`}>{gi === groups.length - 1 ? '    ' : <span class="rail">│   </span>}{i === g.posts.length - 1 ? '└── ' : '├── '}{p.id.slice(g.dir.length + 1) + ' '}{g.dir === 'htb' && p.tags?.length > 0 && <span class="dim">({p.tags.join(', ')})</span>}</button>)}
         </>)}</div>
         <p>{home.hint}</p>
         <noscript>{posts.map(p => <p><a href={p.url}>{p.id}</a></p>)}</noscript>
@@ -27,6 +27,7 @@ for (const p of posts.slice(0, home.recentCount)) {
   .tree { line-height:1.32; }
   .tree .entry { padding:0; white-space:pre-wrap; }
   .tree .cat { color:var(--teal); }
+  .tree .rail { color:var(--teal); }
   .art { color:var(--mauve); line-height:1.2; margin-bottom:.6rem; }
   .recent-head { color:var(--teal); }
   .dim { color:var(--dim); }
