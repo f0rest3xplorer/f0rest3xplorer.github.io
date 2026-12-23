@@ -23,7 +23,7 @@ const data = JSON.stringify({ posts, dirs, base, art: home.art, frames: home.fra
   <main>
     <section id="term" class="win" aria-label="Terminal">
       <Home posts={posts} />
-      <nav>{['help', ...dirs.map(d => `ls ${d}`), 'clear'].map(c => <button data-cmd={c}>{c}</button>)}</nav>
+      <nav>{['help', ...dirs.map(d => [d 'cd ${d} && tree`]), 'clear'].map(c => <button data-cmd={c}>{c}</button>)}</nav>
       <form id="form"><label for="in">~ $</label><input id="in" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"></form>
     </section>
     <section id="view" class="win" hidden={!open} aria-label="Post">
