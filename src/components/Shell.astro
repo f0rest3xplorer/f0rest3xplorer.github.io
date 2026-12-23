@@ -31,13 +31,13 @@ const data = JSON.stringify({ posts, dirs, base, art: home.art, frames: home.fra
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#1e2030">
   <title>{title}</title>
-  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="[https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;700&display=swap](https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;700&display=swap)" rel="stylesheet">
 </head>
 <body>
   <header><span>{home.user}@{home.host}</span><button id="pill" type="button">Search posts <kbd>ctrl k</kbd></button><span class="keys">alt+h/l focus, alt+f fullscreen, alt+q close</span></header>
   <main>
     <section id="term" class="win" aria-label="Terminal">
-      <Home posts={posts} />
+      <Home posts="{posts}"/>
       <nav>{[['help', 'help'], ...dirs.map(d => [d, `cd ${d} && tree`]), ['clear', 'clear']].map(([label, cmd]) => <button type="button" data-cmd={cmd}>{label}</button>)}</nav>
       <form id="form"><label for="in">~ $</label><input id="in" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"></form>
     </section>
@@ -100,7 +100,7 @@ const data = JSON.stringify({ posts, dirs, base, art: home.art, frames: home.fra
       try {
         await (document.fonts?.ready ?? Promise.resolve());
         await new Promise(r => requestAnimationFrame(r));
-        const url = 'https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.esm.min.mjs';
+        const url = '[https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.esm.min.mjs](https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.esm.min.mjs)';
         const { default: mermaid } = await import(/* @vite-ignore */ url);
         mermaid.initialize({ startOnLoad: false, theme: 'base', themeVariables: {
           background: '#24273a', primaryColor: '#363a4f', primaryTextColor: '#cad3f5', primaryBorderColor: '#c6a0f6',
@@ -379,12 +379,21 @@ const data = JSON.stringify({ posts, dirs, base, art: home.art, frames: home.fra
   :root { --bg:#181926; --panel:#24273a; --text:#cad3f5; --dim:#939ab7; --mauve:#c6a0f6; --teal:#8bd5ca; --mono:'JetBrains Mono',monospace; }
   * { box-sizing:border-box; margin:0; }
   [hidden] { display:none !important; }
-  html { background:linear-gradient(135deg,#1e2030,#363a5f); }
-  body {
-    height:100dvh; display:flex; flex-direction:column; gap:10px; padding:10px; color:var(--text); font:15px/1.6 var(--mono);
+  html, body {
+    min-height:100%;
     background:linear-gradient(135deg,#1e2030,#363a5f);
-    padding-top:max(10px, env(safe-area-inset-top));
-    padding-bottom:max(10px, env(safe-area-inset-bottom));
+    overscroll-behavior:none;
+  }
+  html {
+    background-attachment:fixed;
+  }
+  body {
+    min-height:100dvh; display:flex; flex-direction:column; gap:10px; color:var(--text); font:15px/1.6 var(--mono);
+    padding:
+      max(10px, env(safe-area-inset-top))
+      max(10px, env(safe-area-inset-right))
+      max(10px, env(safe-area-inset-bottom))
+      max(10px, env(safe-area-inset-left));
   }
   header, .bar { display:flex; justify-content:space-between; gap:1rem; color:var(--dim); font-size:13px; }
   main { flex:1; display:flex; gap:10px; min-height:0; }
