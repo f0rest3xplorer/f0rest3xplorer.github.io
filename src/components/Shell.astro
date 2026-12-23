@@ -9,7 +9,7 @@ const posts = (await getCollection('posts', p => !p.data.draft))
   .sort((a, b) => b.data.date - a.data.date)
   .map(p => ({ id: p.id, title: p.data.title, date: p.data.date.toISOString().slice(0, 10), url: `${base}${p.id}/` }));
 const dirs = [...new Set(posts.map(p => p.id.split('/')[0]))];
-const data = JSON.stringify({ posts, dirs, base, art: home.art, frames: home.frames, tools, user: home.user, host: home.host }).replace(/</g, '\\u003c');
+const data = JSON.stringify({ posts, dirs, base, art: home.art, frames: home.frames, tools, user: home.user, host: home.host, links: home.links }).replace(/</g, '\\u003c');
 ---
 <!doctype html>
 <html lang="en">
@@ -39,7 +39,7 @@ const data = JSON.stringify({ posts, dirs, base, art: home.art, frames: home.fra
   <script type="application/json" id="data" is:inline set:html={data}></script>
   <script>
     const $ = id => document.getElementById(id);
-    const { posts, dirs, base, art, user, host, frames, tools } = JSON.parse($('data').textContent);
+    const { posts, dirs, base, art, user, host, frames, tools, links } = JSON.parse($('data').textContent);
     if (frames?.length > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       let f = 0;
       setInterval(() => {
@@ -49,59 +49,7 @@ const data = JSON.stringify({ posts, dirs, base, art: home.art, frames: home.fra
     }
     const out = $('out'), input = $('in'), view = $('view'), reader = $('reader');
     const home = out.innerHTML;
-    const history_ = [];
-    let at = 0;
-    let cwd = '';
-
-    const updatePrompt = () => {
-      $('form').querySelector('label').textContent =
-        `~${cwd ? '/' + cwd : ''} $`;
-    };
-
-    // Render clickable directory/file trees
-    function renderTree(selectedDirs = dirs) {
-      const tree = document.createElement('div');
-      tree.className = 'tree';
-
-      selectedDirs.forEach((dir, gi) => {
-        const files = posts.filter(p => p.id.startsWith(dir + '/'));
-        const lastDir = gi === selectedDirs.length - 1;
-
-        const category = document.createElement('button');
-        category.type = 'button';
-        category.className = 'entry cat';
-        category.dataset.cmd = `ls ${dir}`;
-        category.textContent =
-          `${lastDir ? '└── ' : '├── '}${dir}/`;
-
-        tree.append(category);
-
-        files.forEach((p, i) => {
-          const file = document.createElement('button');
-          file.type = 'button';
-          file.className = 'entry';
-          file.dataset.cmd = `open ${p.id}`;
-
-          const prefix = lastDir ? '    ' : '│   ';
-          const branch = i === files.length - 1 ? '└── ' : '├── ';
-
-          file.append(
-            document.createTextNode(
-              `${prefix}${branch}${p.id.slice(dir.length + 1)} `
-            )
-          );
-
-          const date = document.createElement('span');
-          date.className = 'dim';
-          date.textContent = p.date;
-
-          file.append(date);
-          tree.append(file);
-        });
-      });
-
-      out.append(tree);
-    }
+    const history_ = []; let at = 0; let cwd = '';
     const print = (text, cmd, cls) => {
       const el = document.createElement(cmd ? 'button' : 'p');
       el.textContent = text;
@@ -232,21 +180,82 @@ const data = JSON.stringify({ posts, dirs, base, art: home.art, frames: home.fra
       current = url;
       address();
     }
-    const find = name => posts.find(p => p.id === name || p.id.split('/').pop() === name);
+    const resolve = (arg = '') => {
+      const parts = /^(~|\/)/.test(arg) ? [] : (cwd ? [cwd] : []);
+      for (const seg of arg.replace(/^~/, '').split('/')) {
+        if (!seg || seg === '.') continue;
+        if (seg === '..') parts.pop(); else parts.push(seg);
+      }
+      return parts.join('/');
+    };
+    // Returns '' for the root, a folder name, or null if it is not a folder.
+    const dirOf = arg => {
+      const here = resolve(arg);
+      if (here === '' || dirs.includes(here)) return here;
+      const root = resolve('~/' + arg);
+      return dirs.includes(root) ? root : null;
+    };
+    const find = name => {
+      const n = name.replace(/\.md$/, ''), full = resolve(n);
+      return posts.find(p => p.id === n) || posts.find(p => p.id === full) || posts.find(p => p.id.split('/').pop() === n);
+    };
+    const promptText = () => `~${cwd ? '/' + cwd : ''} $`;
+    const setCwd = dir => { cwd = dir; document.querySelector('#form label').textContent = promptText(); };
+    function treeEl(list) {
+      const tree = document.createElement('div');
+      tree.className = 'tree';
+      list.forEach((dir, gi) => {
+        const lastDir = gi === list.length - 1;
+        const files = posts.filter(p => p.id.startsWith(dir + '/'));
+        const cat = document.createElement('button');
+        cat.type = 'button'; cat.className = 'entry cat'; cat.dataset.cmd = `ls ${dir}`;
+        cat.textContent = `${lastDir ? '└── ' : '├── '}${dir}/`;
+        tree.append(cat);
+        files.forEach((p, i) => {
+          const file = document.createElement('button');
+          file.type = 'button'; file.className = 'entry'; file.dataset.cmd = `open ${p.id}`;
+          file.append(`${lastDir ? '    ' : '│   '}${i === files.length - 1 ? '└── ' : '├── '}${p.id.slice(dir.length + 1)} `);
+          const date = document.createElement('span');
+          date.className = 'dim'; date.textContent = p.date;
+          file.append(date); tree.append(file);
+        });
+      });
+      return tree;
+    }
     function run(line) {
       const [cmd, ...rest] = line.trim().split(/\s+/);
-      const arg = rest[0] ?? '';
-      const path = arg.replace(/^~?\/?/, '').replace(/\/$/, '');
+      const arg = rest.find(a => !a.startsWith('-')) ?? '';
       if (!cmd) return;
-      print(`${host} ~ $ ${line}`);
-      if (cmd === 'help') print('ls [folder]   list posts\nopen <post>   read a post (also: cat)\nclose         close the post window\ngrep <words>  search posts\ntools         list tool cheat sheets\nman <tool>    how to use a tool\nwhoami        about me\ntree          show everything\nneofetch      system info\nclear         clear the screen');
-      else if (cmd === 'ls' || cmd === 'cd') {
-        if (!path || path === '..') dirs.forEach(d => print(`${d}/`, `ls ${d}`));
-        else if (dirs.includes(path)) posts.filter(p => p.id.startsWith(path + '/')).forEach(p => print(`${p.date}  ${p.title}`, `open ${p.id}`));
-        else print(`No folder called ${path}. Type ls to see folders.`);
+      print(`${host} ${promptText()} ${line}`);
+      if (cmd === 'help') print('ls [dir]      list folders or posts\ncd <dir>      change folder (cd or cd .. to go back)\nopen <post>   read a post (also: cat)\nclose         close the post window\nlatest [n]    newest posts\nrandom        open a random post\ngrep <words>  search posts\ntree [dir]    show everything\ntools         list tool cheat sheets\nman <tool>    how to use a tool\nlinks         my links\nwhoami        about me\nhistory       commands you have run\nneofetch      system info\nclear         clear the screen');
+      else if (cmd === 'ls') {
+        const dir = arg ? dirOf(arg) : cwd;
+        if (dir === '') dirs.forEach(d => print(`${d}/`, `ls ${d}`));
+        else if (dir) posts.filter(p => p.id.startsWith(dir + '/')).forEach(p => print(`${p.date}  ${p.title}`, `open ${p.id}`));
+        else if (find(arg)) print(find(arg).title, `open ${find(arg).id}`);
+        else print(`ls: cannot access '${arg}': No such file or directory`);
+      } else if (cmd === 'cd') {
+        if (!arg || arg === '~') setCwd('');
+        else {
+          const dir = dirOf(arg);
+          if (dir === null) print(find(arg) ? `cd: not a directory: ${arg}` : `cd: no such directory: ${arg}`);
+          else setCwd(dir);
+        }
       } else if (cmd === 'open' || cmd === 'cat') {
-        const p = find(path);
-        p ? show(p.url) : print(`No post called "${path}". Try ls.`);
+        const p = arg ? find(arg) : null;
+        p ? show(p.url) : print(arg ? `${cmd}: ${arg}: no such post. Try ls.` : `Usage: ${cmd} <post>`);
+      } else if (cmd === 'latest') posts.slice(0, Math.max(1, parseInt(arg) || 5)).forEach(p => print(`${p.date}  ${p.title}`, `open ${p.id}`));
+      else if (cmd === 'random') { const p = posts[Math.floor(Math.random() * posts.length)]; p ? show(p.url) : print('No posts yet.'); }
+      else if (cmd === 'history') history_.length ? history_.forEach((h, i) => print(`${String(i + 1).padStart(3)}  ${h}`)) : print('No commands yet.');
+      else if (cmd === 'links') Object.entries(links).forEach(([k, v]) => {
+        const el = document.createElement('p'), a = document.createElement('a');
+        a.href = v; a.textContent = v; el.append(`${k}: `, a); out.append(el);
+      });
+      else if (cmd === 'pwd') print(`/home/${user}${cwd ? '/' + cwd : ''}`);
+      else if (cmd === 'tree') {
+        const dir = arg ? dirOf(arg) : cwd;
+        if (dir === null) print(`tree: ${arg}: no such directory`);
+        else out.append(treeEl(dir ? [dir] : dirs));
       } else if (cmd === 'grep') {
         const term = line.trim().slice(5);
         if (!term) print('Usage: grep <words>');
@@ -258,50 +267,6 @@ const data = JSON.stringify({ posts, dirs, base, art: home.art, frames: home.fra
       } else if (cmd === 'whoami') print(out.querySelector('h1 + p')?.textContent ?? document.querySelector('header span').textContent);
       else if (cmd === 'clear') out.innerHTML = home;
       else if (cmd === 'close') show(base);
-      else if (cmd === 'tree') {
-        const tree = document.createElement('div');
-        tree.className = 'tree';
-
-        dirs.forEach((dir, gi) => {
-          const files = posts.filter(p => p.id.startsWith(dir + '/'));
-
-          // Directory
-          const category = document.createElement('button');
-          category.type = 'button';
-          category.className = 'entry cat';
-          category.dataset.cmd = `ls ${dir}`;
-          category.textContent =
-            `${gi === dirs.length - 1 ? '└── ' : '├── '}${dir}/`;
-
-          tree.append(category);
-
-          // Files
-          files.forEach((p, i) => {
-            const file = document.createElement('button');
-            file.type = 'button';
-            file.className = 'entry';
-            file.dataset.cmd = `open ${p.id}`;
-
-            const prefix = gi === dirs.length - 1 ? '    ' : '│   ';
-            const branch = i === files.length - 1 ? '└── ' : '├── ';
-
-            file.append(
-              document.createTextNode(
-                `${prefix}${branch}${p.id.slice(dir.length + 1)} `
-              )
-            );
-
-            const date = document.createElement('span');
-            date.className = 'dim';
-            date.textContent = p.date;
-
-            file.append(date);
-            tree.append(file);
-          });
-        });
-
-        out.append(tree);
-      }
       else if (cmd === 'neofetch' || cmd === 'fastfetch') print(`${art}\n\n${user}@${host}\nposts: ${posts.length}\nfolders: ${dirs.join(', ')}`);
       else if (cmd === 'sudo') print(/\brm\s+-\w*r/.test(line) ? 'Nice try. This is a static site, and everything is in git anyway.' : `${user} is not in the sudoers file. This incident will be reported.`);
       else if (cmd === 'rm') print('rm: permission denied. It is a static site, nothing to delete.');
@@ -311,7 +276,6 @@ const data = JSON.stringify({ posts, dirs, base, art: home.art, frames: home.fra
       }
       else if (cmd === 'echo') print(line.trim().slice(5));
       else if (cmd === 'date') print(new Date().toString());
-      else if (cmd === 'pwd') print('/home/' + user);
       else if (['vim', 'vi', 'nvim', 'nano', 'emacs'].includes(cmd)) print('You are now inside the editor. Type :q to escape. Good luck.');
       else if (cmd === ':q' || cmd === ':q!' || cmd === ':wq') show(base);
       else if (cmd === 'flag') print('HTB{y0u_f0und_th3_3ast3r_egg}');
@@ -337,7 +301,7 @@ const data = JSON.stringify({ posts, dirs, base, art: home.art, frames: home.fra
         input.value = history_[at] ?? '';
       } else if (e.key === 'Tab' && input.value && !e.shiftKey) {
         const parts = input.value.split(' '), last = parts.pop();
-        const hit = [...dirs, ...posts.map(p => p.id), 'help', 'ls', 'tree', 'neofetch', 'grep', 'man', 'tools', ...Object.keys(tools), 'open', 'close', 'whoami', 'clear'].find(x => x.startsWith(last));
+        const hit = [...dirs, ...posts.map(p => p.id), ...posts.map(p => p.id.split('/').pop()), 'help', 'ls', 'cd', 'cat', 'tree', 'latest', 'random', 'history', 'links', 'neofetch', 'grep', 'man', 'tools', ...Object.keys(tools), 'open', 'close', 'whoami', 'clear'].find(x => x.startsWith(last));
         if (hit && hit !== last) { e.preventDefault(); input.value = [...parts, hit].join(' '); }
       }
     };
@@ -420,6 +384,10 @@ const data = JSON.stringify({ posts, dirs, base, art: home.art, frames: home.fra
     .toc summary { pointer-events:none; list-style:none; margin-bottom:.4em; color:var(--dim); }
     .toc summary::-webkit-details-marker { display:none; }
   }
+  .bar { flex:none; align-items:center; margin-bottom:6px; }
+  #addr { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #close { flex:none; }
+  #reader { overflow-wrap:anywhere; }
   @media (max-width:750px) {
     kbd { display:none; }
     .keys { display:none; }
