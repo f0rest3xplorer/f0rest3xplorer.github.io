@@ -106,7 +106,22 @@ const data = JSON.stringify({ posts, dirs, base, art: home.art, frames: home.fra
         await mermaid.run({ nodes: boxes });
       } catch { boxes.forEach(b => b.classList.add('failed')); }
     }
+    function addCallouts() {
+      reader.querySelectorAll('blockquote').forEach(box => {
+        const first = box.querySelector('p')?.firstChild;
+        const found = first?.nodeType === 3 && first.textContent.match(/^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*/i);
+        if (!found) return;
+        const type = found[1].toLowerCase();
+        first.textContent = first.textContent.slice(found[0].length);
+        const label = document.createElement('strong');
+        label.className = 'callout-label';
+        label.textContent = type.toUpperCase();
+        box.classList.add('callout', type);
+        box.prepend(label);
+      });
+    }
     function addExtras() {
+      addCallouts();
       renderDiagrams();
       addCopy();
       reader.onscroll = null;
@@ -383,13 +398,13 @@ const data = JSON.stringify({ posts, dirs, base, art: home.art, frames: home.fra
   input { flex:1; min-width:0; outline:0; font-size:16px; }
   :focus-visible:not(input) { outline:2px solid var(--teal); }
   #reader { font:17px/1.7 'Atkinson Hyperlegible',sans-serif; padding-top:1rem; outline:0; }
-  #reader > * { max-width:72ch; margin-bottom:1em; }
+  #reader > * { max-width:100ch; margin-bottom:1em; }
   #reader img { max-width:100%; height:auto; }
   #reader pre { padding:12px; border-radius:6px; overflow-x:auto; font:13px/1.5 var(--mono); }
   .code { position:relative; }
   .code button { position:absolute; top:6px; right:6px; font:12px var(--mono); padding:4px 10px; background:var(--panel); border:1px solid #5b6078; border-radius:5px; }
   #reader .code { border:1px solid #494d64; border-left:4px solid var(--mauve); border-radius:8px; background:#181926; box-shadow:0 4px 14px #0006; overflow:hidden; }
-  #reader .code pre { padding-top:40px; background:#181926 !important; }
+  #reader .code pre, #reader .code code { white-space:pre-wrap; }
   #reader :not(pre) > code { background:#363a4f; color:var(--teal); padding:.15em .4em; border-radius:4px; font:.88em var(--mono); }
   #pill { border:1px solid #5b6078; border-radius:99px; padding:2px 14px; }
   kbd { font:inherit; margin-left:1ch; opacity:.7; }
@@ -414,7 +429,7 @@ const data = JSON.stringify({ posts, dirs, base, art: home.art, frames: home.fra
   .toc .H3 { padding-left:2ch; }
   #view { container-type:inline-size; }
   @container (min-width:740px) {
-    #reader:has(.toc) { display:grid; grid-template-columns:minmax(0,72ch) 160px; column-gap:2rem; justify-content:space-between; align-content:start; }
+    #reader:has(.toc) { display:grid; grid-auto-rows:max-content; grid-template-columns:minmax(0,72ch) 160px; column-gap:2rem; justify-content:space-between; align-content:start; }
     #reader:has(.toc) > * { grid-column:1; }
     #reader > .toc { grid-column:2; grid-row:1 / span 400; align-self:start; position:sticky; top:0; max-width:none; max-height:80dvh; overflow-y:auto; font-size:14px; }
     .toc summary { pointer-events:none; list-style:none; margin-bottom:.4em; color:var(--dim); }
@@ -430,4 +445,11 @@ const data = JSON.stringify({ posts, dirs, base, art: home.art, frames: home.fra
     main:has(#view:not([hidden])) #term { display:none; }
     nav button, #close { padding:8px 12px; }
   }
+  #reader blockquote.callout { --accent:var(--teal); border-left-color:var(--accent); }
+  #reader blockquote.note { --accent:#8aadf4; }
+  #reader blockquote.tip { --accent:#a6da95; }
+  #reader blockquote.important { --accent:var(--mauve); }
+  #reader blockquote.warning { --accent:#eed49f; }
+  #reader blockquote.caution { --accent:#ed8796; }
+  .callout-label { display:block; color:var(--accent); font:700 13px var(--mono); margin-bottom:.4em; }
 </style>

@@ -1,6 +1,7 @@
 ---
 title: "HomeLab"
 date: 2026-12-22
+draft: true
 ---
 
 ## Here is a basic map of my current home lab
