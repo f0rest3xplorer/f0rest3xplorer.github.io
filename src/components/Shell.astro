@@ -390,10 +390,10 @@ const data = JSON.stringify({ posts, dirs, base, art: home.art, frames: home.fra
   body {
     min-height:100dvh; display:flex; flex-direction:column; gap:10px; color:var(--text); font:15px/1.6 var(--mono);
     padding:
-      env(safe-area-inset-top)
-      env(safe-area-inset-right)
-      env(safe-area-inset-bottom)
-      env(safe-area-inset-left);
+      max(10, env(safe-area-inset-top))
+      max(10, env(safe-area-inset-right))
+      max(10, env(safe-area-inset-bottom))
+      max(10, env(safe-area-inset-left));
   }
   body::before {
     content: "";
