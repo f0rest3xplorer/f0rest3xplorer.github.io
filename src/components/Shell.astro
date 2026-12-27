@@ -42,7 +42,7 @@ const data = JSON.stringify({ posts, dirs, base, art: home.art, frames: home.fra
       <form id="form"><label for="in">~ $</label><input id="in" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"></form>
     </section>
     <section id="view" class="win" hidden={!open} aria-label="Post">
-      <div class="bar"><span id="addr"></span><button id="close">close</button></div>
+      <div class="bar"><span id="addr"></span><button id="share" type="button">share</button><button id="close">close</button></div>
       <article id="reader" tabindex="-1"><slot /></article>
     </section>
   </main>
@@ -369,6 +369,22 @@ const data = JSON.stringify({ posts, dirs, base, art: home.art, frames: home.fra
       if (act) { e.preventDefault(); act(); }
     });
     $('close').onclick = () => show(base);
+    $('share').onclick = async () => {
+      const btn = $('share');
+      const title = document.title;
+      const url = location.href;
+      if (navigator.share) {
+        try { await navigator.share({ title, url }); } catch {}
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(url);
+        btn.textContent = 'copied';
+      } catch {
+        btn.textContent = 'copy failed';
+      }
+      setTimeout(() => btn.textContent = 'share', 1500);
+    };
     addEventListener('popstate', () => location.pathname !== current && show(location.pathname, false));
     address();
     if (matchMedia('(pointer: fine)').matches && view.hidden) input.focus();
@@ -380,7 +396,8 @@ const data = JSON.stringify({ posts, dirs, base, art: home.art, frames: home.fra
   * { box-sizing:border-box; margin:0; }
   [hidden] { display:none !important; }
   html, body {
-    min-height:100%;
+    height:100%;
+    overflow:hidden;
     background:linear-gradient(135deg,#1e2030,#363a5f);
     overscroll-behavior:none;
   }
@@ -388,7 +405,7 @@ const data = JSON.stringify({ posts, dirs, base, art: home.art, frames: home.fra
     background-attachment:fixed;
   }
   body {
-    min-height:100dvh; display:flex; flex-direction:column; gap:10px; color:var(--text); font:15px/1.6 var(--mono);
+    height:100dvh; display:flex; flex-direction:column; gap:10px; color:var(--text); font:15px/1.6 var(--mono);
     padding:
       max(10px, env(safe-area-inset-top))
       max(10px, env(safe-area-inset-right))
@@ -404,7 +421,7 @@ const data = JSON.stringify({ posts, dirs, base, art: home.art, frames: home.fra
   }
   header, .bar { display:flex; justify-content:space-between; gap:1rem; color:var(--dim); font-size:13px; }
   main { flex:1; display:flex; gap:10px; min-height:0; }
-  .win { flex:1; min-width:0; display:flex; flex-direction:column; background:var(--panel); border:2px solid #494d64; border-radius:10px; padding:14px; }
+  .win { flex:1; min-width:0; min-height:0; display:flex; flex-direction:column; background:var(--panel); border:2px solid #494d64; border-radius:10px; padding:14px; }
   .win:focus-within { border-color:var(--mauve); }
   #view { flex:1; }
   main:has(#view:not([hidden])) #term { flex:0 1 480px; }
@@ -417,7 +434,7 @@ const data = JSON.stringify({ posts, dirs, base, art: home.art, frames: home.fra
   button { cursor:pointer; }
   .entry { display:block; text-align:left; color:var(--mauve); padding:4px 0; }
   nav { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; }
-  nav button, #close { border:1px solid #5b6078; border-radius:5px; padding:3px 10px; }
+  nav button, #close, #share { border:1px solid #5b6078; border-radius:5px; padding:3px 10px; }
   form { display:flex; gap:1ch; }
   input { flex:1; min-width:0; outline:0; font-size:16px; }
   :focus-visible:not(input) { outline:2px solid var(--teal); }
@@ -461,7 +478,7 @@ const data = JSON.stringify({ posts, dirs, base, art: home.art, frames: home.fra
   }
   .bar { flex:none; align-items:center; margin-bottom:6px; }
   #addr { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  #close { flex:none; }
+  #close, #share { flex:none; }
   #reader { overflow-wrap:anywhere; }
   @media (max-width:750px) {
     kbd { display:none; }
