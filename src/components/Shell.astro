@@ -42,7 +42,7 @@ const data = JSON.stringify({ posts, dirs, base, art: home.art, frames: home.fra
       <form id="form"><label for="in">~ $</label><input id="in" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"></form>
     </section>
     <section id="view" class="win" hidden={!open} aria-label="Post">
-      <div class="bar"><span id="addr"></span><button id="share" type="button">share</button><button id="close">close</button></div>
+      <div class="bar"><span id="addr"></span><button id="share" type="button">share</button><button id="close">X</button></div>
       <article id="reader" tabindex="-1"><slot /></article>
     </section>
   </main>
@@ -72,7 +72,7 @@ const data = JSON.stringify({ posts, dirs, base, art: home.art, frames: home.fra
       if (cls) el.className = cls;
       out.append(el);
     };
-    const address = () => { $('addr').textContent = location.host + location.pathname; };
+    const address = () => { $('addr').textContent = "~" + location.pathname; };
     function addCopy() {
       reader.querySelectorAll('pre').forEach(pre => {
         const box = document.createElement('div'), b = document.createElement('button');
@@ -484,7 +484,7 @@ const data = JSON.stringify({ posts, dirs, base, art: home.art, frames: home.fra
     kbd { display:none; }
     .keys { display:none; }
     main:has(#view:not([hidden])) #term { display:none; }
-    nav button, #close { padding:8px 12px; }
+    nav button, #close, #share { padding:8px 12px; }
   }
   #reader blockquote.callout { --accent:var(--teal); border-left-color:var(--accent); }
   #reader blockquote.note { --accent:#8aadf4; }
