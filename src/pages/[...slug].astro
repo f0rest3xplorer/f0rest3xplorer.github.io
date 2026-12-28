@@ -3,12 +3,32 @@ import { getCollection, render } from 'astro:content';
 import Shell from '../components/Shell.astro';
 export async function getStaticPaths() {
   const posts = await getCollection('posts', p => !p.data.draft);
-  return posts.map(post => ({ params: { slug: post.id }, props: { post } }));
+  return posts.map(post => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      related: posts
+        .filter(p => p.id !== post.id && p.data.tags?.some(t => post.data.tags?.includes(t)))
+        .slice(0, 3)
+        .map(p => ({ id: p.id, title: p.data.title })),
+    },
+  }));
 }
-const { post } = Astro.props;
+const { post, related } = Astro.props;
 const { Content } = await render(post);
 ---
-<Shell title={post.data.title} open>
+<Shell
+  title={post.data.title}
+  description={post.data.description}
+  image={post.data.image}
+  open
+>
   <h1>{post.data.title}</h1>
   <Content />
+  {related.length > 0 && (
+    <section class="related">
+      <h2>Related posts</h2>
+      <ul>{related.map(r => <li><button type="button" class="entry" data-cmd={`open ${r.id}`}>{r.title}</button></li>)}</ul>
+    </section>
+  )}
 </Shell>
