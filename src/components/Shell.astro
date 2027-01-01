@@ -430,6 +430,7 @@ const data = JSON.stringify({ posts, dirs, base, art: home.art, frames: home.fra
     --bg:#181926; --panel:#24273a; --text:#cad3f5; --dim:#939ab7; --mauve:#c6a0f6; --teal:#8bd5ca; --mono:'JetBrains Mono',monospace;
     --grad1:#1e2030; --grad2:#363a5f;
     --surface:#1e2030; --surface2:#363a4f; --border:#494d64;
+    --code-bg:#1e2030;
   }
   :root[data-theme="light"] {
     --bg:#eff1f5; --panel:#ffffff; --text:#4c4f69; --dim:#6c6f85; --mauve:#8839ef; --teal:#179299;
@@ -490,8 +491,8 @@ const data = JSON.stringify({ posts, dirs, base, art: home.art, frames: home.fra
   #reader pre { padding:12px; border-radius:6px; overflow-x:auto; font:13px/1.5 var(--mono); }
   .code { position:relative; }
   .code button { position:absolute; top:6px; right:6px; font:12px var(--mono); padding:4px 10px; background:var(--panel); border:1px solid var(--border); border-radius:5px; }
-  #reader .code { border:1px solid var(--border); border-left:4px solid var(--mauve); border-radius:8px; background:var(--bg); box-shadow:0 4px 14px #0006; overflow:hidden; }
-  #reader .code pre { padding-top:40px; background:var(--bg) !important; }
+  #reader .code { border:1px solid var(--border); border-left:4px solid var(--mauve); border-radius:8px; background:var(--code-bg); box-shadow:0 4px 14px #0006; overflow:hidden; }
+  #reader .code pre { padding-top:40px; background:var(--code-bg) !important; }
   #reader .code pre, #reader .code code { white-space:pre-wrap; }
   #reader :not(pre) > code { background:var(--surface2); color:var(--teal); padding:.15em .4em; border-radius:4px; font:.88em var(--mono); }
   #pill { border:1px solid var(--border); border-radius:99px; padding:2px 14px; }
