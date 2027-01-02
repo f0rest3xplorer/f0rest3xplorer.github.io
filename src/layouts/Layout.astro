@@ -22,34 +22,39 @@ const { title, description, image, open = false } = Astro.props;
   <script is:inline>
     (() => {
       const root = document.documentElement;
-      const meta = document.querySelector('meta[name="theme-color"]');
 
       function updateBrowserTheme() {
-      const color = getComputedStyle(root)
-        .getPropertyValue('--grad1')
-        .trim();
+        const color = getComputedStyle(root)
+          .getPropertyValue('--grad1')
+          .trim();
 
-        if (color && meta) {
-          meta.setAttribute('content', color);
+        let meta = document.querySelector(
+          'meta[name="theme-color"]'
+        );
+
+        if (!meta) {
+          meta = document.createElement('meta');
+          meta.name = 'theme-color';
+          document.head.appendChild(meta);
+        }
+
+        if (color) {
+          meta.content = color;
         }
       }
 
-      // Watch for light/dark theme changes
-      const observer = new MutationObserver(updateBrowserTheme);
+      // Initial update
+      document.addEventListener('DOMContentLoaded', updateBrowserTheme);
+
+      // Watch for theme changes
+      const observer = new MutationObserver(() => {
+        requestAnimationFrame(updateBrowserTheme);
+      });
 
       observer.observe(root, {
         attributes: true,
         attributeFilter: ['data-theme']
       });
-
-      // Apply the initial theme after styles are available
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', updateBrowserTheme, {
-          once: true
-        });
-      } else {
-        updateBrowserTheme();
-      }
     })();
   </script>
   <meta name="description" content={description}>
