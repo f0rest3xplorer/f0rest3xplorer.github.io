@@ -19,6 +19,39 @@ const { title, description, image, open = false } = Astro.props;
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#1e2030">
+  <script is:inline>
+    (() => {
+      const root = document.documentElement;
+      const meta = document.querySelector('meta[name="theme-color"]');
+
+      function updateBrowserTheme() {
+      const color = getComputedStyle(root)
+        .getPropertyValue('--grad1')
+        .trim();
+
+        if (color && meta) {
+          meta.setAttribute('content', color);
+        }
+      }
+
+      // Watch for light/dark theme changes
+      const observer = new MutationObserver(updateBrowserTheme);
+
+      observer.observe(root, {
+        attributes: true,
+        attributeFilter: ['data-theme']
+      });
+
+      // Apply the initial theme after styles are available
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', updateBrowserTheme, {
+          once: true
+        });
+      } else {
+        updateBrowserTheme();
+      }
+    })();
+  </script>
   <meta name="description" content={description}>
   <meta property="og:title" content={title}>
   <meta property="og:description" content={description}>
