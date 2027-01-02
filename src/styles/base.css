@@ -12,7 +12,13 @@ html {
   height: 100%;
   background: linear-gradient(135deg, var(--grad1), var(--grad2));
   background-attachment: fixed;
-  color-scheme: dark;
+  html[data-theme="dark"] {
+    color-scheme: dark;
+  }
+
+  html[data-theme="light"] {
+    color-scheme: light;
+  }
 }
 
 body {
