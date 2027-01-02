@@ -18,5 +18,5 @@ export default {
   recentCount: 5,
   bio: 'Keep exploring.',
   info: { focus: 'web and Linux privesc', editor: 'neovim' },
-  links: { github: 'https://github.com/f0rest3xplorer', email: 'f0rest3xplorer@gmail.com' },
+  links: { github: 'https://github.com/f0rest3xplorer', email: 'mailto:f0rest3xplorer@gmail.com' },
 };

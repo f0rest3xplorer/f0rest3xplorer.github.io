@@ -12,8 +12,8 @@ for (const p of posts.slice(0, home.recentCount)) {
 <div id="out" aria-live="polite">
         <pre id="art" class="art" aria-hidden="true">{home.art}</pre>
         <h1>{home.host}</h1>
-        <p>{home.bio}</p>
-        <dl>{Object.entries(home.links).map(([k, v]) => <><dt>{k}</dt><dd><a href={v}>{v.replace('https://', '')}</a></dd></>)}</dl>
+        <!-- <p>{home.bio}</p> -->
+        <!-- <dl>{Object.entries(home.links).map(([k, v]) => <><dt>{k}</dt><dd><a href={v}>{v.replace('https://', '')}</a></dd></>)}</dl> -->
         <p class="recent-head">{home.recentLabel}</p>
         <div class="tree">{groups.map((g, gi) => <>
           <button class="entry cat" data-cmd={`ls ${g.dir}`}>{gi === groups.length - 1 ? '└── ' : '├── '}{g.dir}/</button>

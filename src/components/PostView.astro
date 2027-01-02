@@ -1,0 +1,7 @@
+---
+const { open = false } = Astro.props;
+---
+<section id="view" class="win" hidden={!open} aria-label="Post">
+  <div class="bar"><span id="addr"></span><div class="bar-actions"><button id="share" type="button">share</button><button id="close">close</button></div></div>
+  <article id="reader" tabindex="-1"><slot /></article>
+</section>

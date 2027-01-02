@@ -1,0 +1,16 @@
+---
+import SocialLinks from './SocialLinks.astro';
+import ThemeToggle from './ThemeToggle.astro';
+const { user, host, links } = Astro.props;
+---
+<header>
+  <div class="identity">
+    <span>{host}</span>
+    <SocialLinks links={links} />
+  </div>
+  <div class="header-actions">
+    <ThemeToggle />
+    <button id="pill" type="button">Search posts <kbd>ctrl k</kbd></button>
+  </div>
+  <span class="keys">alt+h/l focus, alt+f fullscreen, alt+q close</span>
+</header>

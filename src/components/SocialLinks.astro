@@ -1,0 +1,17 @@
+---
+import { getSocialLinks } from '../icons.js';
+const { links } = Astro.props;
+const socialLinks = getSocialLinks(links);
+---
+<nav class="social" aria-label="Elsewhere">
+  {socialLinks.map(({ key, url, icon, external }) => (
+    <a
+      href={url}
+      aria-label={key}
+      title={key}
+      target={external ? '_blank' : undefined}
+      rel={external ? 'noopener noreferrer' : undefined}
+      set:html={icon}
+    />
+  ))}
+</nav>

@@ -1,0 +1,9 @@
+---
+import Home from './Home.astro';
+const { posts, dirs } = Astro.props;
+---
+<section id="term" class="win" aria-label="Terminal">
+  <Home posts={posts} />
+  <nav>{[['help', 'help'], ...dirs.map(d => [d, `cd ${d} && tree`]), ['clear', 'clear']].map(([label, cmd]) => <button type="button" data-cmd={cmd}>{label}</button>)}</nav>
+  <form id="form"><label for="in">~ $</label><input id="in" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"></form>
+</section>
